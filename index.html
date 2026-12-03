@@ -4,408 +4,247 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>مدرسة حجر بن عدي الكندي</title>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-  :root{--bg:#0b101d;--card:#131b2e;--tx:#eef2ff;--mut:#94a3b8;--pri:#3b82f6;--pri-h:#2563eb;--bd:#1e293b;--ok:#10b981;--err:#ef4444}
+  :root{
+    --bg:#070b14;
+    --card:#0f172a;
+    --card2:#162038;
+    --tx:#f8fafc;
+    --mut:#94a3b8;
+    --pri:#6366f1;
+    --pri2:#06b6d4;
+    --bd:rgba(148,163,184,0.16);
+    --ok:#10b981;
+    --err:#f43f5e;
+    --warn:#f59e0b;
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,Tahoma,sans-serif;background:var(--bg);color:var(--tx);max-width:650px;margin:auto;padding:16px;line-height:1.5}
-  .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 4px 20px rgba(0,0,0,0.3)}
-  input,select,button{width:100%;padding:12px 14px;margin:8px 0;border-radius:12px;border:1px solid var(--bd);font-size:15px;font-family:inherit;outline:none;transition:0.2s}
-  input,select{background:#0f172a;color:var(--tx)}
-  input:focus,select:focus{border-color:var(--pri)}
-  button{background:var(--pri);color:#fff;border:0;font-weight:700;cursor:pointer}
-  button:hover{background:var(--pri-h)}
-  button.sec{background:transparent;color:var(--pri);border:1px solid var(--pri)}
-  button.sec:hover{background:rgba(59,130,246,0.1)}
-  button.danger{background:rgba(239,68,68,0.15);color:var(--err);border:1px solid var(--err)}
-  h1{font-size:22px;text-align:center;margin:10px 0 20px;color:#fff}
-  h2{font-size:17px;margin:0 0 12px;color:#e2e8f0;border-bottom:1px solid var(--bd);padding-bottom:8px}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(99,102,241,0.18), transparent 40%),
+      radial-gradient(circle at 85% 20%, rgba(6,182,212,0.14), transparent 40%),
+      var(--bg);
+    color:var(--tx);
+    max-width:720px;
+    margin:auto;
+    padding:16px;
+    line-height:1.55;
+    min-height:100vh;
+  }
+  .top-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    background:linear-gradient(135deg, rgba(99,102,241,0.22), rgba(6,182,212,0.14));
+    border:1px solid rgba(99,102,241,0.35);
+    border-radius:20px;
+    padding:16px 18px;
+    margin-bottom:16px;
+    backdrop-filter:blur(10px);
+  }
+  .top-header h1{
+    margin:0;
+    font-size:19px;
+    font-weight:800;
+    letter-spacing:-0.2px;
+  }
+  .top-header .sub{font-size:12px;color:#cbd5e1;margin-top:2px}
+  .card{
+    background:var(--card);
+    border:1px solid var(--bd);
+    border-radius:20px;
+    padding:18px;
+    margin:14px 0;
+    box-shadow:0 12px 30px rgba(0,0,0,0.35);
+  }
+  h2{
+    margin:0 0 14px;
+    font-size:17px;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--bd);
+  }
+  input,select,button{
+    width:100%;
+    padding:12px 14px;
+    margin:7px 0;
+    border-radius:14px;
+    border:1px solid var(--bd);
+    font-size:14.5px;
+    font-family:inherit;
+    outline:none;
+    transition:0.2s ease;
+  }
+  input,select{
+    background:var(--card2);
+    color:var(--tx);
+  }
+  input:focus,select:focus{
+    border-color:var(--pri);
+    box-shadow:0 0 0 3px rgba(99,102,241,0.2);
+  }
+  button{
+    background:linear-gradient(135deg, var(--pri), var(--pri2));
+    color:#fff;
+    border:0;
+    font-weight:700;
+    cursor:pointer;
+  }
+  button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  button:active{transform:translateY(0)}
+  button.ghost{
+    background:rgba(148,163,184,0.12);
+    color:var(--tx);
+    border:1px solid var(--bd);
+  }
+  button.ok-btn{
+    background:linear-gradient(135deg,#059669,#10b981);
+  }
+  button.danger-btn{
+    background:rgba(244,63,94,0.16);
+    color:#fda4af;
+    border:1px solid rgba(244,63,94,0.4);
+    width:auto;
+    padding:7px 12px;
+    font-size:12.5px;
+    margin:0;
+  }
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:520px){.row-2{grid-template-columns:1fr}}
   .mut{color:var(--mut);font-size:13px}
-  .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
-  .tab{padding:8px 16px;border-radius:20px;background:#1e293b;color:var(--mut);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;border:1px solid transparent}
-  .tab.active{background:var(--pri);color:#fff}
-  .badge{display:inline-block;padding:3px 8px;border-radius:8px;font-size:12px;font-weight:600;background:#1e293b;color:#93c5fd;margin-left:4px}
-  .item-row{padding:12px 0;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:10px}
-  .item-row:last-child{border-bottom:0}
-  .code-box{direction:ltr;display:inline-block;background:#090d16;padding:4px 8px;border-radius:6px;font-family:monospace;font-size:13px;color:#38bdf8}
-  .sched-img{width:100%;border-radius:12px;margin-top:10px;border:1px solid var(--bd)}
-  .welcome-banner{background:linear-gradient(135deg,#1e3a8a,#3b82f6);padding:20px;border-radius:16px;margin-bottom:16px;color:#fff}
-  .welcome-banner h2{border:0;margin:0 0 4px;padding:0;color:#fff;font-size:20px}
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+  .tab{
+    padding:9px 15px;
+    border-radius:999px;
+    background:var(--card2);
+    color:var(--mut);
+    font-size:13.5px;
+    font-weight:700;
+    cursor:pointer;
+    white-space:nowrap;
+    border:1px solid var(--bd);
+    transition:0.2s;
+  }
+  .tab.active{
+    background:linear-gradient(135deg, var(--pri), var(--pri2));
+    color:#fff;
+    border-color:transparent;
+  }
+  .badge{
+    display:inline-block;
+    padding:3px 9px;
+    border-radius:999px;
+    font-size:11.5px;
+    font-weight:700;
+    background:rgba(99,102,241,0.18);
+    color:#a5b4fc;
+    margin-left:5px;
+  }
+  .badge.cyan{background:rgba(6,182,212,0.18);color:#67e8f9}
+  .badge.ok{background:rgba(16,185,129,0.18);color:#6ee7b7}
+  .item{
+    padding:12px 0;
+    border-bottom:1px solid var(--bd);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+  }
+  .item:last-child{border-bottom:0}
+  .code{
+    direction:ltr;
+    display:inline-block;
+    background:#060a12;
+    border:1px solid var(--bd);
+    padding:4px 8px;
+    border-radius:8px;
+    font-family:ui-monospace,Consolas,monospace;
+    font-size:12.5px;
+    color:#67e8f9;
+  }
+  .qr-box{
+    background:#fff;
+    color:#0f172a;
+    padding:16px;
+    border-radius:16px;
+    margin-top:12px;
+    text-align:center;
+  }
+  .qr-canvas-wrap{
+    display:flex;
+    justify-content:center;
+    margin:12px 0;
+  }
+  .sched-img{
+    width:100%;
+    border-radius:14px;
+    margin-top:10px;
+    border:1px solid var(--bd);
+  }
+  video#qrVideo{
+    width:100%;
+    max-height:280px;
+    border-radius:14px;
+    background:#000;
+    border:1px solid var(--bd);
+  }
+  .banner{
+    background:linear-gradient(135deg,#312e81,#1e40af 55%,#0e7490);
+    border-radius:20px;
+    padding:18px;
+    margin-bottom:14px;
+    border:1px solid rgba(255,255,255,0.14);
+  }
 </style>
 </head>
 <body>
 
-<h1>🏫 مدرسة حجر بن عدي الكندي</h1>
+<div class="top-header">
+  <div>
+    <h1>🏫 مدرسة حجر بن عدي الكندي</h1>
+    <div class="sub">المرحلة المتوسطة (الأول • الثاني • الثالث)</div>
+  </div>
+  <span class="badge cyan">نظام المدرسة</span>
+</div>
 
+<!-- واجهة تسجيل الدخول -->
 <div id="vLogin" class="card">
-  <h2>تسجيل الدخول</h2>
+  <h2>🔐 تسجيل الدخول</h2>
   <input id="le" placeholder="البريد الإلكتروني أو رقم الطالب" autocomplete="username">
   <input id="lp" type="password" placeholder="كلمة المرور" autocomplete="current-password">
-  <button id="bIn">دخول</button>
-  <p id="lErr" class="mut" style="color:var(--err)"></p>
+  <button id="bIn">دخول إلى الحساب</button>
+
+  <div class="row-2" style="margin-top:6px">
+    <button type="button" class="ok-btn" id="bOpenQr">📷 مسح QR كود</button>
+    <button type="button" class="ghost" onclick="$('qrImgInput').click()">🖼️ رفع صورة QR</button>
+    <input type="file" id="qrImgInput" accept="image/*" style="display:none">
+  </div>
+
+  <div id="qrScannerBox" style="display:none;margin-top:12px" class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <b style="font-size:14px">وجه الكاميرا نحو رمز QR</b>
+      <button type="button" class="danger-btn" id="bCloseQr">إغلاق</button>
+    </div>
+    <video id="qrVideo" playsinline></video>
+    <p id="qrStatus" class="mut" style="margin:6px 0 0">جاري تشغيل الكاميرا...</p>
+  </div>
+
+  <p id="lErr" class="mut" style="color:var(--err);margin-top:8px"></p>
 </div>
 
+<!-- واجهة التطبيق بعد الدخول -->
 <div id="vApp" style="display:none">
-  <div class="welcome-banner">
-    <h2 id="welcomeMsg">مرحباً بك!</h2>
-    <div id="whoRole" style="font-size:14px;opacity:0.9"></div>
-    <button id="bOut" style="background:rgba(255,255,255,0.2);margin-top:12px;padding:8px">تسجيل الخروج</button>
-  </div>
-
-  <!-- لوحة تحكم المدير والمعاون -->
-  <div id="adminPanel" style="display:none">
-    <div class="tabs">
-      <div class="tab active" onclick="switchAdminTab('users', this)">👥 المستخدمون</div>
-      <div class="tab" onclick="switchAdminTab('schedules', this)">📅 الجداول</div>
-      <div class="tab" onclick="switchAdminTab('groups', this)">📚 الكروبات</div>
-    </div>
-
-    <!-- قسم إضافة المستخدمين -->
-    <div id="tabUsers" class="card">
-      <h2>إضافة مستخدم جديد</h2>
-      <input id="un" placeholder="الاسم الكامل للطالب أو المدرس">
-      <select id="ur" onchange="toggleStudentFields()">
-        <option value="student">تلميذ</option>
-        <option value="teacher">مدرس</option>
-        <option value="assistant">معاون</option>
-        <option value="admin">مدير</option>
-      </select>
-      
-      <div id="studentFields">
-        <select id="uGrade">
-          <option value="الأول متوسط">الصف الأول متوسط</option>
-          <option value="الثاني متوسط">الصف الثاني متوسط</option>
-          <option value="الثالث متوسط">الصف الثالث متوسط</option>
-          <option value="الرابع العلمي">الصف الرابع العلمي</option>
-          <option value="الرابع الأدبي">الصف الرابع الأدبي</option>
-          <option value="الخامس العلمي">الصف الخامس العلمي</option>
-          <option value="الخامس الأدبي">الصف الخامس الأدبي</option>
-          <option value="السادس العلمي">الصف السادس العلمي</option>
-          <option value="السادس الأدبي">الصف السادس الأدبي</option>
-        </select>
-        <select id="uSection">
-          <option value="أ">شعبة أ</option>
-          <option value="ب">شعبة ب</option>
-          <option value="ج">شعبة ج</option>
-          <option value="د">شعبة د</option>
-          <option value="هـ">شعبة هـ</option>
-          <option value="و">شعبة و</option>
-        </select>
-      </div>
-
-      <input id="ue" placeholder="إيميل (للمعلم/المعاون/المدير فقط)" style="display:none">
-      <button id="bAdd">إنشاء الحساب وتوليد البيانات</button>
-      <div id="res"></div>
-    </div>
-
-    <!-- قسم إدارة الجداول (للمعاون والمدير) -->
-    <div id="tabSchedules" class="card" style="display:none">
-      <h2>رفع الجداول الدراسية</h2>
-      <select id="sType">
-        <option value="weekly">الجدول الأسبوعي للدروس</option>
-        <option value="exams">جدول الامتحانات</option>
-      </select>
-      <select id="sGrade">
-        <option value="الأول متوسط">الصف الأول متوسط</option>
-        <option value="الثاني متوسط">الصف الثاني متوسط</option>
-        <option value="الثالث متوسط">الصف الثالث متوسط</option>
-        <option value="الرابع العلمي">الصف الرابع العلمي</option>
-        <option value="الرابع الأدبي">الصف الرابع الأدبي</option>
-        <option value="الخامس العلمي">الصف الخامس العلمي</option>
-        <option value="الخامس الأدبي">الصف الخامس الأدبي</option>
-        <option value="السادس العلمي">الصف السادس العلمي</option>
-        <option value="السادس الأدبي">الصف السادس الأدبي</option>
-      </select>
-      <select id="sSection">
-        <option value="الكل">لكل الشعب</option>
-        <option value="أ">شعبة أ</option>
-        <option value="ب">شعبة ب</option>
-        <option value="ج">شعبة ج</option>
-        <option value="د">شعبة د</option>
-        <option value="هـ">شعبة هـ</option>
-        <option value="و">شعبة و</option>
-      </select>
-      <label class="mut" style="display:block;margin-top:8px">اختر صورة الجدول:</label>
-      <input type="file" id="sFile" accept="image/*">
-      <button id="bUploadSched">نشر الجدول</button>
-      <p id="sMsg" class="mut"></p>
-    </div>
-
-    <!-- قسم إدارة الكروبات -->
-    <div id="tabGroups" class="card" style="display:none">
-      <h2>إنشاء كروب مادة دراسية</h2>
-      <input id="gSubject" placeholder="اسم المادة (مثلاً: الأحياء، الكيمياء، الرياضيات)">
-      <select id="gGrade">
-        <option value="الأول متوسط">الصف الأول متوسط</option>
-        <option value="الثاني متوسط">الصف الثاني متوسط</option>
-        <option value="الثالث متوسط">الصف الثالث متوسط</option>
-        <option value="الرابع العلمي">الصف الرابع العلمي</option>
-        <option value="الرابع الأدبي">الصف الرابع الأدبي</option>
-        <option value="الخامس العلمي">الصف الخامس العلمي</option>
-        <option value="الخامس الأدبي">الصف الخامس الأدبي</option>
-        <option value="السادس العلمي">الصف السادس العلمي</option>
-        <option value="السادس الأدبي">الصف السادس الأدبي</option>
-      </select>
-      <select id="gSection">
-        <option value="أ">شعبة أ</option>
-        <option value="ب">شعبة ب</option>
-        <option value="ج">شعبة ج</option>
-        <option value="د">شعبة د</option>
-        <option value="هـ">شعبة هـ</option>
-        <option value="و">شعبة و</option>
-      </select>
-      <input id="gLink" placeholder="رابط الكروب أو ملاحظة للطلاب">
-      <button id="bAddGroup">إضافة الكروب</button>
-      <p id="gMsg" class="mut"></p>
-    </div>
-  </div>
-
-  <!-- عرض الكروبات والجداول للجميع -->
-  <div class="card">
-    <h2>📚 الكروبات الدراسية</h2>
-    <div id="groupsList" class="mut">جاري التحميل...</div>
-  </div>
-
-  <div class="card">
-    <h2>📅 الجداول المعلنة</h2>
-    <div id="schedulesList" class="mut">جاري التحميل...</div>
-  </div>
-
-  <div id="usersCard" class="card" style="display:none">
-    <h2>👥 سجل المستخدمين</h2>
-    <div id="list" class="mut">جاري التحميل...</div>
-  </div>
-</div>
-
-<script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,addDoc,collection,getDocs,query,orderBy,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-const cfg = {
-  apiKey: "AIzaSyCuzZ9hDCY0GSk6p_B0DFIEvpEoWMQ64E",
-  authDomain: "hujr-bin-adi-al-kindi-school.firebaseapp.com",
-  projectId: "hujr-bin-adi-al-kindi-school",
-  storageBucket: "hujr-bin-adi-al-kindi-school.firebasestorage.app",
-  messagingSenderId: "818811075340",
-  appId: "1:818811075340:web:81d8a373d64bdf1f9594b1"
-};
-
-const app = initializeApp(cfg);
-const auth = getAuth(app), db = getFirestore(app);
-const app2 = initializeApp(cfg, "sec"), auth2 = getAuth(app2);
-const DOM = "hujr.school", BOOT = "hmwdy1170@gmail.com";
-const ROLE = {student:"تلميذ",teacher:"مدرس",assistant:"معاون",admin:"مدير النظام"};
-const $ = id => document.getElementById(id);
-
-window.switchAdminTab = (tab, el) => {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
-  $('tabUsers').style.display = tab === 'users' ? 'block' : 'none';
-  $('tabSchedules').style.display = tab === 'schedules' ? 'block' : 'none';
-  $('tabGroups').style.display = tab === 'groups' ? 'block' : 'none';
-};
-
-window.toggleStudentFields = () => {
-  const isStudent = $('ur').value === 'student';
-  $('studentFields').style.display = isStudent ? 'block' : 'none';
-  $('ue').style.display = isStudent ? 'none' : 'block';
-};
-
-const rnd = (n, ch) => Array.from(crypto.getRandomValues(new Uint32Array(n)), x => ch[x % ch.length]).join("");
-
-$("bIn").onclick = async () => {
-  $("lErr").textContent = "";
-  let e = $("le").value.trim();
-  if (e && !e.includes("@")) e += "@" + DOM;
-  try { 
-    await signInWithEmailAndPassword(auth, e, $("lp").value); 
-  } catch (err) { 
-    $("lErr").textContent = "بيانات الدخول غير صحيحة، تأكد من البريد وكلمة المرور."; 
-  }
-};
-
-$("bOut").onclick = () => signOut(auth);
-
-let currentUserData = null;
-
-onAuthStateChanged(auth, async u => {
-  $("vLogin").style.display = u ? "none" : "block";
-  $("vApp").style.display = u ? "block" : "none";
-  if (!u) return;
-
-  const ref = doc(db, "users", u.uid);
-  let snap = await getDoc(ref);
-  if (!snap.exists() && (u.email || "").toLowerCase() === BOOT) {
-    await setDoc(ref, {name:"مدير النظام", email:u.email, role:"admin", at:serverTimestamp()});
-    snap = await getDoc(ref);
-  }
-  
-  currentUserData = snap.exists() ? snap.data() : {name:"مستخدم", role:"student"};
-  $("welcomeMsg").textContent = `مرحباً، ${currentUserData.name} 👋`;
-  
-  let roleText = ROLE[currentUserData.role] || currentUserData.role;
-  if (currentUserData.grade) roleText += ` | ${currentUserData.grade} - شعبة (${currentUserData.section})`;
-  $("whoRole").textContent = roleText;
-
-  const isStaff = ["admin", "assistant"].includes(currentUserData.role);
-  $("adminPanel").style.display = isStaff ? "block" : "none";
-  $("usersCard").style.display = isStaff ? "block" : "none";
-
-  loadAllData();
-});
-
-$("bAdd").onclick = async () => {
-  const name = $("un").value.trim(), role = $("ur").value;
-  if (!name) return alert("يرجى كتابة الاسم الكامل");
-
-  const isStudent = role === "student";
-  const email = isStudent ? `s${rnd(6,"0123456789")}@${DOM}` : $("ue").value.trim();
-  if (!email) return alert("يرجى إدخال البريد الإلكتروني");
-
-  const pass = rnd(10, "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789");
-  const userData = {
-    name, email, role, at: serverTimestamp()
-  };
-
-  if (isStudent) {
-    userData.grade = $("uGrade").value;
-    userData.section = $("uSection").value;
-  }
-
-  try {
-    const c = await createUserWithEmailAndPassword(auth2, email, pass);
-    await setDoc(doc(db, "users", c.user.uid), userData);
-    await signOut(auth2);
-
-    $("res").innerHTML = `<div class="card" style="background:#0f172a;border-color:var(--ok)">
-      <div style="color:var(--ok);font-weight:bold;margin-bottom:6px">✅ تم إنشاء الحساب بنجاح (احفظ البيانات):</div>
-      <div>الاسم: <b>${name}</b></div>
-      ${isStudent ? `<div>الصف: <b>${userData.grade} - شعبة ${userData.section}</b></div>` : ''}
-      <div>الدخول: <span class="code-box">${email}</span></div>
-      <div style="margin-top:4px">كلمة المرور: <span class="code-box">${pass}</span></div>
-    </div>`;
-    $("un").value = ""; $("ue").value = "";
-    loadUsers();
-  } catch (err) {
-    alert("حدث خطأ: " + err.message);
-  }
-};
-
-$("bUploadSched").onclick = async () => {
-  const file = $("sFile").files[0];
-  if (!file) return alert("يرجى اختيار صورة الجدول أولاً");
-  
-  $("sMsg").textContent = "جاري معالجة الصورة ورفعها...";
-  const reader = new FileReader();
-  reader.onload = async (e) => {
-    const img = new Image();
-    img.onload = async () => {
-      const canvas = document.createElement("canvas");
-      const maxW = 800;
-      const scale = maxW / img.width;
-      canvas.width = img.width > maxW ? maxW : img.width;
-      canvas.height = img.width > maxW ? img.height * scale : img.height;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      const compressedBase64 = canvas.toDataURL("image/jpeg", 0.7);
-
-      try {
-        await addDoc(collection(db, "schedules"), {
-          type: $("sType").value,
-          grade: $("sGrade").value,
-          section: $("sSection").value,
-          image: compressedBase64,
-          at: serverTimestamp()
-        });
-        $("sMsg").textContent = "✅ تم نشر الجدول بنجاح!";
-        $("sFile").value = "";
-        loadSchedules();
-      } catch (err) {
-        $("sMsg").textContent = "❌ فشل الرفع: حجم الصورة كبير جداً.";
-      }
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-};
-
-$("bAddGroup").onclick = async () => {
-  const subject = $("gSubject").value.trim();
-  const link = $("gLink").value.trim();
-  if (!subject) return alert("اكتب اسم المادة الدراسية");
-
-  try {
-    await addDoc(collection(db, "groups"), {
-      subject,
-      grade: $("gGrade").value,
-      section: $("gSection").value,
-      link,
-      at: serverTimestamp()
-    });
-    $("gMsg").textContent = "✅ تم إضافة الكروب بنجاح!";
-    $("gSubject").value = ""; $("gLink").value = "";
-    loadGroups();
-  } catch (err) {
-    $("gMsg").textContent = "❌ خطأ: " + err.message;
-  }
-};
-
-async function loadAllData() {
-  loadGroups();
-  loadSchedules();
-  if (["admin", "assistant"].includes(currentUserData.role)) loadUsers();
-}
-
-async function loadGroups() {
-  const s = await getDocs(collection(db, "groups"));
-  let html = "";
-  s.forEach(d => {
-    const g = d.data();
-    if (currentUserData.role === "student" && (g.grade !== currentUserData.grade || g.section !== currentUserData.section)) return;
-    html += `<div class="item-row">
+  <div class="banner">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
       <div>
-        <div style="font-weight:bold;font-size:16px">📘 مادة ${g.subject}</div>
-        <div style="margin-top:4px"><span class="badge">${g.grade}</span> <span class="badge">شعبة ${g.section}</span></div>
-        ${g.link ? `<div class="mut" style="margin-top:4px">${g.link}</div>` : ''}
-      </div>
-    </div>`;
-  });
-  $("groupsList").innerHTML = html || "لا توجد كروبات مضافة لصفك حالياً.";
-}
-
-async function loadSchedules() {
-  const s = await getDocs(collection(db, "schedules"));
-  let html = "";
-  s.forEach(d => {
-    const sc = d.data();
-    if (currentUserData.role === "student") {
-      if (sc.grade !== currentUserData.grade) return;
-      if (sc.section !== "الكل" && sc.section !== currentUserData.section) return;
-    }
-    const title = sc.type === "weekly" ? "الجدول الأسبوعي" : "جدول الامتحانات";
-    html += `<div style="margin-bottom:20px;border-bottom:1px solid var(--bd);padding-bottom:16px">
-      <div style="font-weight:bold;color:#38bdf8">📌 ${title}</div>
-      <div style="margin-top:4px"><span class="badge">${sc.grade}</span> <span class="badge">شعبة ${sc.section}</span></div>
-      <img src="${sc.image}" class="sched-img" alt="الجدول">
-    </div>`;
-  });
-  $("schedulesList").innerHTML = html || "لا توجد جداول منشورة حالياً.";
-}
-
-async function loadUsers() {
-  const s = await getDocs(collection(db, "users"));
-  $("list").innerHTML = s.docs.map(d => {
-    const u = d.data();
-    const info = u.grade ? `<span class="badge">${u.grade} (${u.section})</span>` : '';
-    return `<div class="item-row">
-      <div>
-        <b>${u.name}</b> — <span class="mut">${ROLE[u.role]||u.role}</span> ${info}
-        <div class="mut" style="font-size:12px">${u.email}</div>
-      </div>
-    </div>`;
-  }).join("") || "لا يوجد مستخدمون";
-}
-</script>
-</body>
-         </html>
-         
+        <div id="welcomeMsg" style="font-size:19px;font-weight:800">مرحباً بك</div>
+        <div id="whoRole" style="font-size:13.5px;color:#
+          
