@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مدرسة حجر بن عدي الكندي</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1b2430;--pri:#1e5eff;--mut:#6b7686;--bd:#dde3ee}
+@media (prefers-color-scheme:dark){:root{--bg:#10151d;--card:#1a212c;--tx:#eef2f8;--pri:#5b8cff;--mut:#9aa5b5;--bd:#2c3644}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,sans-serif;background:var(--bg);color:var(--tx)}
+.w{max-width:560px;margin:0 auto;padding:16px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:12px 0}
+input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:16px}
+button{background:var(--pri);color:#fff;border:0;font-weight:700;cursor:pointer}
+button.g{background:transparent;color:var(--pri);border:1px solid var(--pri)}
+h1{font-size:20px;text-align:center}h2{font-size:17px;margin:0 0 8px}
+.m{color:var(--mut);font-size:14px}.e{color:#d33;font-size:14px}
+.u{padding:10px 0;border-bottom:1px solid var(--bd);font-size:14px}
+code{direction:ltr;display:inline-block;background:var(--bg);padding:2px 6px;border-radius:6px}
+.hide{display:none}
+</style>
+</head>
+<body><div class="w">
+<h1>🏫 مدرسة حجر بن عدي الكندي</h1>
+
+<div id="login" class="c">
+ <h2>تسجيل الدخول</h2>
+ <input id="em" type="email" placeholder="البريد الإلكتروني أو رقم التلميذ" dir="ltr">
+ <input id="pw" type="password" placeholder="كلمة المرور" dir="ltr">
+ <button id="go">دخول</button>
+ <div id="err" class="e"></div>
+ <div class="m">التلميذ: امسح بطاقة QR الخاصة بك للدخول مباشرة.</div>
+</div>
+
+<div id="app" class="hide">
+ <div class="c"><div id="who"></div><button class="g" id="out">تسجيل الخروج</button></div>
+ <div id="home" class="c"></div>
+ <div id="adm" class="c hide">
+  <h2>إضافة مستخدم</h2>
+  <input id="nm" placeholder="الاسم الكامل">
+  <select id="rl">
+   <option value="student">تلميذ</option><option value="teacher">معلم</option>
+   <option value="assistant">معاون</option><option value="principal">مدير المدرسة</option>
+  </select>
+  <input id="ne" type="email" dir="ltr" placeholder="إيميل (للمعلم/المعاون/المدير فقط)">
+  <button id="add">إنشاء الحساب</button>
+  <div id="res" class="m"></div>
+  <h2 style="margin-top:16px">المستخدمون</h2>
+  <div id="list"></div>
+ </div>
+</div>
+</div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,createUserWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,collection,getDocs} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const cfg={
+ apiKey:"AIzaSyCuxZ9hzDYOG5k6p_bDOFDIEVpExWWQG6E",
+ authDomain:"hujr-bin-adi-al-kindi-school.firebaseapp.com",
+ projectId:"hujr-bin-adi-al-kindi-school",
+ storageBucket:"hujr-bin-adi-al-kindi-school.firebasestorage.app",
+ messagingSenderId:"441110754340",
+ appId:"1:441110754340:web:81d8a373d64bdf1f9594b1"
+};
+const ADMIN="hmwdy1170@gmail.com", SD="@hujr.school";
+const app=initializeApp(cfg), auth=getAuth(app), db=getFirestore(app);
+const $=i=>document.getElementById(i);
+const RN={sysadmin:"مدير النظام",principal:"مدير المدرسة",assistant:"معاون",teacher:"معلم",student:"تلميذ"};
+const HOME={
+ sysadmin:"إدارة كل شيء: المستخدمون والبطاقات.",
+ principal:"هنا ستنشر الإعلانات والعطل لكل الجروبات. (المرحلة 2)",
+ assistant:"هنا ستعدّل الجدول الأسبوعي وجدول الامتحانات. (المرحلة 2)",
+ teacher:"هنا ستنشر الواجبات في جروباتك. (المرحلة 3)",
+ student:"هنا ترى الجدول والواجبات. (المرحلة 2-3)"
+};
+
+function mail(v){v=v.trim();return v.includes("@")?v:v+SD}
+function rnd(n){const a="abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ const b=crypto.getRandomValues(new Uint32Array(n));return [...b].map(x=>a[x%a.length]).join("")}
+
+async function login(e,p){
+ $("err").textContent="";
+ try{await signInWithEmailAndPassword(auth,mail(e),p)}
+ catch(x){$("err").textContent="بيانات الدخول غير صحيحة."}
+}
+$("go").onclick=()=>login($("em").value,$("pw").value);
+$("out").onclick=()=>signOut(auth);
+
+const h=new URLSearchParams(location.hash.slice(1));
+if(h.get("u")&&h.get("p")){
+ const u=h.get("u"),p=h.get("p");
+ history.replaceState(null,"",location.pathname);
+ login(u,p);
+}
+
+onAuthStateChanged(auth,async user=>{
+ if(!user){$("login").classList.remove("hide");$("app").classList.add("hide");return}
+ let snap;
+ try{snap=await getDoc(doc(db,"users",user.uid))}catch(x){snap={exists:()=>false}}
+ let d=snap.exists()?snap.data():null;
+ if(!d&&user.email===ADMIN){
+  d={name:"مدير النظام",role:"sysadmin",email:user.email};
+  await setDoc(doc(db,"users",user.uid),d);
+ }
+ if(!d){await signOut(auth);$("err").textContent="الحساب غير مسجّل في المدرسة.";return}
+ $("login").classList.add("hide");$("app").classList.remove("hide");
+ $("who").innerHTML="<b>"+d.name+"</b><div class='m'>"+RN[d.role]+"</div>";
+ $("home").textContent=HOME[d.role]||"";
+ $("adm").classList.toggle("hide",d.role!=="sysadmin");
+ if(d.role==="sysadmin")loadList();
+});
+
+async function loadList(){
+ const s=await getDocs(collection(db,"users"));let t="";
+ s.forEach(x=>{const v=x.data();t+="<div class='u'>"+v.name+" — "+RN[v.role]+"<br><code>"+(v.email||"")+"</code></div>"});
+ $("list").innerHTML=t||"لا يوجد";
+}
+
+$("add").onclick=async()=>{
+ const name=$("nm").value.trim(),role=$("rl").value;
+ if(!name){$("res").textContent="اكتب الاسم.";return}
+ let email=$("ne").value.trim();
+ if(role==="student")email="s"+(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000)+SD;
+ else if(!email){$("res").textContent="اكتب الإيميل.";return}
+ const pass=rnd(12);
+ try{
+  const sec=initializeApp(cfg,"sec"+Date.now()),sa=getAuth(sec);
+  const c=await createUserWithEmailAndPassword(sa,email,pass);
+  await setDoc(doc(db,"users",c.user.uid),{name,role,email});
+  await signOut(sa);
+  $("res").innerHTML="✅ تم. <b>سجّل هذي البيانات الآن (لا تظهر مرة ثانية):</b><br>الدخول: <code>"+email+"</code><br>كلمة المرور: <code>"+pass+"</code>";
+  $("nm").value="";$("ne").value="";loadList();
+ }catch(x){$("res").textContent="فشل: "+(x.code||x.message)}
+};
+</script>
+</body>
+  </html>
